@@ -114,6 +114,10 @@ def population():
             nm = (str(r[i_pn] or "") if i_pn is not None else "") + (str(r[i_cn] or "") if i_cn is not None else "")
             pop[code[:5]] = {"p75": s(a75), "p65": s(a65), "tot": oc.num(r[i_tot]) if i_tot is not None else None,
                              "name": nm.replace("\u3000", "").replace(" ", "")}
+        # 政令市・東京23区部は「市全体」と「区」の両方の行がある。区がある市全体の行は二重計上になるので除く
+        names = [v["name"] for v in pop.values() if v["name"]]
+        for c in [c for c, v in pop.items() if "特別区部" in v["name"] or v["name"] and any(n != v["name"] and n.startswith(v["name"]) and n.endswith("区") for n in names)]:
+            del pop[c]
         if len(pop) > 1500:
             m = re.search(r"令和(\d+)年?住民基本台帳", text)
             when = ("%d年1月1日" % (2018 + int(m.group(1)))) if m else ""
